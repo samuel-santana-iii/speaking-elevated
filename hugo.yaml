@@ -27,6 +27,8 @@ markup:
     parser:
       attribute:
         block: true
+    renderer:
+      unsafe: true
 
 params:
   description: Learn to become a better Public Speaker

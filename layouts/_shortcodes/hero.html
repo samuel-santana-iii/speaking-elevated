@@ -1,0 +1,4 @@
+<div class="wp-hero">
+  <img class="wp-hero-image" src="{{ .Get "src" }}" alt="{{ .Get "alt" }}">
+  <div class="wp-hero-content">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</div>

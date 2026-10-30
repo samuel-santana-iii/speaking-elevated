@@ -1,16 +1,114 @@
 /* Layout helpers for pages migrated from WordPress blocks. */
 
+/* Two columns need more room than the text column, so they break out of it. */
 .wp-columns {
+    --columns-width: min(1040px, calc(100vw - 2 * var(--gap)));
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 40px;
     align-items: center;
-    margin: 24px 0;
+    width: var(--columns-width);
+    margin: 24px 0 24px calc((100% - var(--columns-width)) / 2);
 }
 
 .wp-column {
-    flex: 1 1 280px;
+    flex: 1 1 360px;
     min-width: 0;
+}
+
+/* Full-width image with text on top, directly under the menu. */
+body:has(.wp-hero) {
+    overflow-x: clip;
+}
+
+.post-content:has(> .wp-hero) {
+    margin-top: 0;
+}
+
+.wp-hero {
+    --primary: #fff;
+    --secondary: #d0d0d0;
+    --content: #e8e8e8;
+    position: relative;
+    margin: calc(-1 * var(--gap)) 0 48px;
+    padding: 100px 0 56px;
+    color: var(--content);
+    isolation: isolate;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+.wp-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #000 24%, rgba(0, 0, 0, .62) 46%, rgba(0, 0, 0, .55) 70%, #000 100%);
+}
+
+.post-content .wp-hero-image {
+    position: absolute;
+    z-index: -2;
+    inset: 0 auto 0 50%;
+    width: 100vw;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 63% 0;
+    transform: translateX(-50%);
+}
+
+/* Starts the text below the speaker's chin, so the face stays clear. Phones overlap, as WordPress did. */
+@media (min-width: 769px) {
+    .wp-hero {
+        padding-top: clamp(240px, 18.5vw, 360px);
+    }
+}
+
+.post-content .wp-hero-content > p:first-child,
+.post-content .wp-hero-content > h1 {
+    text-align: center;
+}
+
+.post-content .wp-hero-content > p:first-child {
+    margin-bottom: 8px;
+}
+
+.post-content .wp-hero-content > h1 {
+    margin-top: 0;
+}
+
+.post-content .wp-hero-content > :last-child {
+    margin-bottom: 0;
+}
+
+/* Dark band across the full window. The shadow paints the edges without adding page width. */
+.wp-section {
+    --primary: #fff;
+    --secondary: #d0d0d0;
+    --content: #e8e8e8;
+    margin: 48px 0;
+    padding: 48px 0;
+    color: var(--content);
+    background: #111111;
+    box-shadow: 0 0 0 100vmax #111111;
+    clip-path: inset(0 -100vmax);
+}
+
+.post-content .wp-section > :first-child {
+    margin-top: 0;
+}
+
+.post-content .wp-section > :last-child {
+    margin-bottom: 0;
+}
+
+.post-content .wp-section > p:first-child:has(+ h2),
+.post-content .wp-section > h2 {
+    text-align: center;
 }
 
 .icon-grid {
@@ -37,7 +135,7 @@
 }
 
 /* Icons have dark outlines on transparent backgrounds. */
-[data-theme="dark"] .post-content .icon-item img {
+.post-content .wp-section .icon-item img {
     padding: 6px;
     background: #fff;
     border-radius: var(--radius);
