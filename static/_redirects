@@ -1,0 +1,4 @@
+# Old WordPress URLs (Netlify and Cloudflare Pages).
+/wp-content/uploads/* /images/:splat 301
+/feed /index.xml 301
+/feed/ /index.xml 301

@@ -1,0 +1,78 @@
+baseURL: https://speakingelevated.com/
+locale: en-us
+title: Speaking Elevated
+theme: PaperMod
+
+enableRobotsTXT: true
+
+pagination:
+  pagerSize: 10
+
+# Keeps the WordPress URLs: /%postname%/ for posts, /category/<slug>/ for terms.
+permalinks:
+  page:
+    posts: /:slug/
+  term:
+    categories: /category/:slug/
+    tags: /tag/:slug/
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
+
+markup:
+  goldmark:
+    parser:
+      attribute:
+        block: true
+
+params:
+  description: Learn to become a better Public Speaker
+  mainSections:
+    - posts
+  defaultTheme: auto
+  disableThemeToggle: false
+  ShowToc: true
+  TocOpen: false
+  ShowReadingTime: true
+  homeInfoParams:
+    Title: Speaking Elevated
+    Content: |
+      Learn to become a better Public Speaker
+
+      [Get Started](/getting-started-with-public-speaking/)
+      {.home-cta}
+  fuseOpts:
+    keys:
+      - title
+      - summary
+      - content
+
+menu:
+  main:
+    - identifier: home
+      name: Home
+      url: /
+      weight: 10
+    - identifier: getting-started
+      name: Getting Started
+      url: /getting-started-with-public-speaking/
+      weight: 20
+    - identifier: blog
+      name: Blog
+      url: /blog/
+      weight: 30
+    - identifier: categories
+      name: Categories
+      url: /categories/
+      weight: 40
+    - identifier: about
+      name: About
+      url: /about/
+      weight: 50
+    - identifier: search
+      name: Search
+      url: /search/
+      weight: 60

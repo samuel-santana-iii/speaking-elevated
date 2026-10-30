@@ -1,0 +1,4 @@
+# Old WordPress URLs (Apache hosts such as Bluehost).
+RewriteEngine On
+RewriteRule ^wp-content/uploads/(.*)$ /images/$1 [R=301,L]
+RewriteRule ^feed/?$ /index.xml [R=301,L]
