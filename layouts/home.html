@@ -1,0 +1,20 @@
+{{- define "main" }}
+<article class="post-single">
+  <div class="post-content md-content">
+    {{- .Content -}}
+  </div>
+</article>
+
+{{- with site.GetPage "/categories/staff-picks" }}
+<div class="post-grid-page">
+  <header class="page-header">
+    <h2>{{ .Title }}</h2>
+  </header>
+  <div class="post-grid">
+    {{- range first 6 .RegularPages }}
+    {{- partial "post_card.html" . }}
+    {{- end }}
+  </div>
+</div>
+{{- end }}
+{{- end }}

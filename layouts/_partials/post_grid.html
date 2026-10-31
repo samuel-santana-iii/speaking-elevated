@@ -9,16 +9,7 @@
 
 <div class="post-grid">
   {{- range $paginator.Pages }}
-  <article class="post-entry">
-    {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" false) }}
-    <header class="entry-header">
-      <h2>{{ .Title }}</h2>
-    </header>
-    <footer class="entry-footer">
-      <span>{{ .Date | time.Format (default "January 2, 2006" site.Params.DateFormat) }}</span>
-    </footer>
-    <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
-  </article>
+  {{- partial "post_card.html" . }}
   {{- end }}
 </div>
 

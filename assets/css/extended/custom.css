@@ -29,6 +29,7 @@ body:has(.wp-hero) {
     --primary: #fff;
     --secondary: #d0d0d0;
     --content: #e8e8e8;
+    --theme: #111111;
     position: relative;
     margin: calc(-1 * var(--gap)) 0 48px;
     padding: 100px 0 56px;
@@ -83,6 +84,41 @@ body:has(.wp-hero) {
 
 .post-content .wp-hero-content > :last-child {
     margin-bottom: 0;
+}
+
+/* Homepage hero: left-aligned text over the photo, lined up with the post grid. */
+.wp-hero.wp-hero-home {
+    --home-width: min(1040px, calc(100vw - 2 * var(--gap)));
+    margin-bottom: 24px;
+    padding: 72px 0;
+    text-shadow: none;
+}
+
+.wp-hero-home::before {
+    background: linear-gradient(87deg, #000 0%, rgba(0, 0, 0, .08) 100%);
+}
+
+.post-content .wp-hero-home .wp-hero-image {
+    object-position: 71% 14%;
+}
+
+.wp-hero-home .wp-hero-content {
+    width: var(--home-width);
+    margin-left: calc((100% - var(--home-width)) / 2);
+}
+
+.post-content .wp-hero-home .wp-hero-content > * {
+    max-width: 600px;
+    text-align: left;
+}
+
+.post-content .wp-hero-home .wp-hero-content > h1 {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.post-content .wp-hero-home .wp-button {
+    margin: 24px 0 0;
 }
 
 /* Dark band across the full window. The shadow paints the edges without adding page width. */
@@ -147,8 +183,7 @@ body:has(.wp-hero) {
     text-align: center;
 }
 
-.wp-button a,
-.home-cta a {
+.wp-button a {
     display: inline-block;
     padding: 8px 20px;
     border-radius: var(--radius);
@@ -158,7 +193,6 @@ body:has(.wp-hero) {
     text-decoration: none;
 }
 
-.md-content .home-cta a,
 .md-content .wp-button a {
     box-shadow: none;
     text-decoration: none;

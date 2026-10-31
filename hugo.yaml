@@ -24,9 +24,6 @@ outputs:
 
 markup:
   goldmark:
-    parser:
-      attribute:
-        block: true
     renderer:
       unsafe: true
 
@@ -39,13 +36,6 @@ params:
   ShowToc: true
   TocOpen: false
   ShowReadingTime: true
-  homeInfoParams:
-    Title: Speaking Elevated
-    Content: |
-      Learn to become a better Public Speaker
-
-      [Get Started](/getting-started-with-public-speaking/)
-      {.home-cta}
   fuseOpts:
     keys:
       - title
