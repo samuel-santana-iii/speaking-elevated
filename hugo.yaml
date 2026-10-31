@@ -31,7 +31,7 @@ params:
   description: Learn to become a better Public Speaker
   mainSections:
     - posts
-  defaultTheme: auto
+  defaultTheme: light
   disableThemeToggle: false
   ShowToc: true
   TocOpen: false
