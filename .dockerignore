@@ -1,0 +1,13 @@
+# Git metadata (the theme submodule has its own .git entry)
+**/.git
+.github
+
+# Hugo output and caches: the container builds its own
+public
+resources/_gen
+.hugo_build.lock
+
+# Never let secrets into an image
+**/.env*
+**/*.key
+**/*.pem
