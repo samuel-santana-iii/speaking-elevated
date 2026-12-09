@@ -15,6 +15,13 @@ RUN hugo --minify && rm -f public/.htaccess public/_redirects
 
 # Stage 2: serve
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine-slim
+
+# Patch OS packages the base image hasn't picked up yet. apk needs root...
+USER root
+RUN apk upgrade --no-cache
+# Back to default user
+USER 101
+
 COPY --from=build /project/public /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
