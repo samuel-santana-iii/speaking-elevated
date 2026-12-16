@@ -1,0 +1,88 @@
+name: image
+
+on:
+  pull_request:              # build and scan, never push
+  push:
+    branches: [main]
+    tags: ["v*"]             # e.g. v1.0.0
+
+# Default for every job: read-only access to the repo
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}   # ghcr.io/samuel-santana-iii/speaking-elevated
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write        # lets GITHUB_TOKEN push to GHCR
+    steps:
+      - name: Check out, including the PaperMod submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false   # don't leave the token in .git/config
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR (not on pull requests)
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Work out tags and labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - name: Build (load into the runner; nothing is pushed yet)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            speaking-elevated:ci
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Generate SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0               # pin the Trivy binary too
+          image-ref: speaking-elevated:ci
+          format: cyclonedx
+          output: sbom.cdx.json
+
+      - name: Scan, fail on fixable HIGH/CRITICAL
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: speaking-elevated:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"                 # a finding fails the job
+          trivyignores: .trivyignore.yaml
+
+      - name: Keep the SBOM
+        if: always()                     # even when the scan failed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+      - name: Push the image that was scanned
+        if: github.event_name != 'pull_request'
+        run: docker push --all-tags "$IMAGE"
