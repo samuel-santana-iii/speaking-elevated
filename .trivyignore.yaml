@@ -1,0 +1,57 @@
+# Trivy exceptions for the container image. Every entry needs a reason and an
+# expiry date. Once an entry expires, the finding fails the build again and has
+# to be re-checked. Remove an entry as soon as the fix is in the image.
+#
+# All six nginx CVEs below are fixed in nginx 1.30.7. The base image
+# (nginxinc/nginx-unprivileged:1.30.6-alpine-slim) is still on 1.30.6 as of
+# 2026-12-09. Source: https://nginx.org/en/security_advisories.html
+#
+# Basis for the statements: nginx ships these modules compiled in, but they only
+# run when configured. The effective config (`nginx -T` inside the image) has a
+# single `listen 8080;` and none of the directives named below. Traefik handles
+# TLS and HTTP/2 in front of this container.
+vulnerabilities:
+  - id: CVE-2026-113425
+    statement: >-
+      Use-after-free in the nginx mail proxy module. The image configures no
+      mail or stream block, so the mail proxy is not running.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
+
+  - id: CVE-2026-121810
+    statement: >-
+      Use-after-free in nginx HTTP/3. HTTP/3 needs a listener with the quic
+      parameter. Ours is a plain `listen 8080;`, so HTTP/3 is not served.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
+
+  - id: CVE-2026-123007
+    statement: >-
+      Memory corruption in nginx HTTP/2 flow control. HTTP/2 needs a listener
+      with the http2 parameter. Ours is a plain `listen 8080;`, so the container
+      speaks HTTP/1.1 only. Clients get HTTP/2 from Traefik, not from this nginx.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
+
+  - id: CVE-2026-123633
+    statement: >-
+      Use-after-free in nginx HTTP/2. Same reasoning as CVE-2026-123007: the
+      listener has no http2 parameter, so nginx does not speak HTTP/2.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
+
+  - id: CVE-2026-118899
+    statement: >-
+      Infinite loop reading a request body over TLS 1.3. This nginx does not
+      terminate TLS: it has no ssl listener and no certificates, and serves
+      plain HTTP on 8080. TLS is terminated by Traefik in front of it.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
+
+  - id: CVE-2026-123634
+    statement: >-
+      Use-after-free in the nginx DNS resolver. The config has no resolver
+      directive and no upstream or proxy_pass that resolves names at runtime.
+      It only serves static files.
+      Remove when the base image ships nginx 1.30.7.
+    expired_at: 2026-12-23
